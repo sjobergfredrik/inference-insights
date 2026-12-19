@@ -1,10 +1,12 @@
-export enum NodeType {
-  START = 'START',
-  SUBTRACT = 'SUBTRACT',
-  ADD = 'ADD',
-  RESULT = 'RESULT',
-  CONTEXT = 'CONTEXT',
-}
+export const NodeType = {
+  START: 'START',
+  SUBTRACT: 'SUBTRACT',
+  ADD: 'ADD',
+  RESULT: 'RESULT',
+  CONTEXT: 'CONTEXT',
+} as const
+
+export type NodeType = (typeof NodeType)[keyof typeof NodeType]
 
 export interface WordPoint {
   word: string
