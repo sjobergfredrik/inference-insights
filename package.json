@@ -4,6 +4,9 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
+    "test": "node --experimental-strip-types --test tests/*.test.mjs",
+    "lint": "eslint .",
+    "typecheck:server": "tsc --noEmit --target es2022 --module nodenext --allowImportingTsExtensions --strict --skipLibCheck server/index.ts",
     "dev": "concurrently \"npm run dev:client\" \"npm run dev:server\"",
     "dev:client": "vite",
     "dev:server": "tsx watch server/index.ts",

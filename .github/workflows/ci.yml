@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NEXT_TELEMETRY_DISABLED: '1'
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm audit --audit-level=low
+      - run: npm run lint
+      - run: npm run typecheck:server
+      - run: npm run test
+      - run: npm run build
+      - name: Smoke test production build
+        run: |
+          node_modules/.bin/vite preview --host 127.0.0.1 --port 16480 --strictPort &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for route in / /tokens /vectors; do
+            curl -fsS --retry 8 --retry-connrefused --retry-delay 1 --max-time 15 "http://127.0.0.1:16480$route" -o "$RUNNER_TEMP/page.html"
+            grep -Fq 'Inference Insights' "$RUNNER_TEMP/page.html"
+          done
