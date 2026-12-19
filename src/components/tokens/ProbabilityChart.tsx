@@ -57,7 +57,7 @@ export function ProbabilityChart({ token, currentStep }: ProbabilityChartProps) 
             tick={{ fontSize: 10, fontFamily: 'monospace' }}
           />
           <Tooltip
-            formatter={(value: number) => `${(value * 100).toFixed(1)}%`}
+            formatter={(value: number | undefined) => value === undefined ? '—' : `${(value * 100).toFixed(1)}%`}
             labelStyle={{ fontFamily: 'monospace' }}
           />
           <Bar dataKey="probability" radius={[0, 4, 4, 0]}>

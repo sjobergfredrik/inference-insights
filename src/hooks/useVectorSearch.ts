@@ -4,7 +4,6 @@ import { NodeType } from '../types/vectors.ts'
 import {
   solveAnalogy,
   findNearestNeighbors,
-  cosineSimilarity,
 } from '../lib/vectorMath.ts'
 import { projectToPCA } from '../lib/pca.ts'
 
