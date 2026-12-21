@@ -15,12 +15,17 @@ Output: ../public/data/embeddings.json
 import json
 import os
 import sys
-import zipfile
 import urllib.request
+import zipfile
 from pathlib import Path
 
-import numpy as np
-from sklearn.decomposition import PCA
+try:
+    import numpy as np
+    from sklearn.decomposition import PCA
+except ImportError:
+    if __name__ != "__main__":
+        raise
+    sys.exit("Missing dependencies. Install with: pip install numpy scikit-learn")
 
 GLOVE_URL = "https://nlp.stanford.edu/data/glove.6B.zip"
 GLOVE_FILE = "glove.6B.50d.txt"
@@ -61,7 +66,7 @@ def load_glove(filepath, max_words):
     vectors = []
 
     print(f"Loading top {max_words} words from {filepath}...")
-    with open(filepath, "r", encoding="utf-8") as f:
+    with open(filepath, encoding="utf-8") as f:
         for i, line in enumerate(f):
             if i >= max_words:
                 break
@@ -128,18 +133,10 @@ def build_output(words, vectors, positions_2d, pca_components, pca_mean):
 
 
 def main():
-    # Check for numpy and sklearn
-    try:
-        import numpy
-        import sklearn
-    except ImportError:
-        print("Missing dependencies. Install them with:")
-        print("  pip install numpy scikit-learn")
-        sys.exit(1)
-
     # Download and load GloVe
     glove_path = download_glove()
-    words, vectors = load_glove(glove_path, MAX_WORDS + 2000)  # load extra to account for filtered words
+    # Load extra to account for filtered words.
+    words, vectors = load_glove(glove_path, MAX_WORDS + 2000)
 
     # Take only MAX_WORDS
     words = words[:MAX_WORDS]
@@ -159,7 +156,7 @@ def main():
     print(f"\nOutput: {OUTPUT_FILE}")
     print(f"File size: {file_size / 1024 / 1024:.1f} MB")
     print(f"Words: {len(words)}")
-    print(f"Done!")
+    print("Done!")
 
 
 if __name__ == "__main__":
