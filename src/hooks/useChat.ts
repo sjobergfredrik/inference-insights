@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef, useEffect } from 'react'
+import { useState, useCallback, useRef } from 'react'
 import type { ChatMessage, ProcessedToken } from '../types/tokens.ts'
 import { fetchChat } from '../lib/api.ts'
 
@@ -25,13 +25,6 @@ export function useChat() {
   const idCounter = useRef(0)
 
   const lastAssistantMessage = messages.filter((m) => m.type === 'assistant').at(-1) ?? null
-
-  // Reset step when new message arrives
-  useEffect(() => {
-    if (lastAssistantMessage) {
-      setCurrentStep(0)
-    }
-  }, [lastAssistantMessage?.id])
 
   const sendMessage = useCallback(
     async (prompt: string) => {
@@ -81,6 +74,7 @@ export function useChat() {
           temperature,
         }
 
+        setCurrentStep(0)
         setMessages((prev) => [...prev, assistantMessage])
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Något gick fel')
